@@ -90,7 +90,7 @@ fn in_hyprland(monitors: &Value, clients: &Value) -> Option<Vec<Window>> {
         names.filter(|name| !name.is_empty()).collect()
     };
     let (usual, special) = (shown("activeWorkspace"), shown("specialWorkspace"));
-    let windows = clients.as_array()?.iter().filter_map(|window| {
+    let windows = clients.as_array()?.iter().rev().filter_map(|window| {
         let workspace = window.get("workspace")?.get("name")?.as_str()?;
         let is_above = special.contains(&workspace);
         let is_shown = is_above || usual.contains(&workspace);
@@ -111,7 +111,6 @@ fn in_hyprland(monitors: &Value, clients: &Value) -> Option<Vec<Window>> {
             !is_above,
             !is(window, "floating"),
             !full,
-            used,
         );
         let area = Area {
             x,

@@ -73,7 +73,8 @@ fn hyprland_tells_the_windows_of_the_workspaces_in_sight_with_the_upper_ones_fir
     let clients = json!([
         client(1, "mail", 0, json!({})),
         client(2, "2", 3, floats.clone()),
-        client(3, "mail", 2, floats),
+        client(3, "mail", 2, floats.clone()),
+        client(10, "mail", 10, floats),
         client(4, "mail", 1, json!({"fullscreen": 2})),
         client(5, "mail", 4, json!({"hidden": true})),
         client(6, "mail", 5, json!({"mapped": false})),
@@ -101,6 +102,7 @@ fn hyprland_tells_the_windows_of_the_workspaces_in_sight_with_the_upper_ones_fir
         [
             (0.0, false),
             (7.0, false),
+            (10.0, false),
             (3.0, false),
             (4.0, false),
             (1.0, true)
