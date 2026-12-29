@@ -1,0 +1,14 @@
+click-a-window = Click a window, or press Enter
+drag-a-region = Drag a region
+take-the-monitor = M for the monitor
+esc = Esc to cancel
+saved-and-copied = Saved and copied
+saved = Saved
+only-copied = Copied, but not saved
+lost = Not saved
+picture-copied = Image copied
+link-copied = Link copied
+copy-picture = Copy image
+copy-link = Copy link
+edit = Edit
+done = Done

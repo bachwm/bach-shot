@@ -1,0 +1,43 @@
+[package]
+name = "bach-shot"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Screenshots for Wayland: click a window or drag a region, draw on it, paste it"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/bachwm/bach-shot"
+keywords = ["wayland", "screenshot", "hyprland", "sway", "niri"]
+categories = ["command-line-utilities", "graphics"]
+publish = false
+
+[dependencies]
+harfrust = "0.16.2"
+png = "0.18.1"
+rustix = { version = "1.1.6", features = ["event", "fs"] }
+serde_json = "1.0.157"
+skrifa = { version = "0.50.0", default-features = false, features = ["std"] }
+tiny-skia = { version = "0.12.0", default-features = false, features = ["std"] }
+tz-rs = { version = "0.7.3", default-features = false, features = ["std"] }
+unicode-bidi = "0.3.18"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+xkbcommon = { version = "0.9.0", default-features = false }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+indexing_slicing = "deny"
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+panic = "abort"

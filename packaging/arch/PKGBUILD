@@ -1,0 +1,33 @@
+pkgname=bach-shot
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Screenshots for Wayland: click a window or drag a region, draw on it, paste it'
+arch=(x86_64 aarch64)
+url='https://github.com/bachwm/bach-shot'
+license=(GPL-3.0-or-later OFL-1.1)
+depends=(glibc libgcc libxkbcommon)
+makedepends=(cargo git)
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=(SKIP)
+
+prepare() {
+  cd "$pkgname"
+  rm -f rust-toolchain.toml
+  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+  cd "$pkgname"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname"
+  cargo test --release --frozen
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 target/release/bach-shot -t "$pkgdir/usr/bin"
+  install -Dm644 fonts/OFL*.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

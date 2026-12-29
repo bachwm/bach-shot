@@ -1,0 +1,14 @@
+click-a-window = לחצו על חלון, או הקישו Enter
+drag-a-region = גררו כדי לסמן אזור
+take-the-monitor = M לכל המסך
+esc = Esc לביטול
+saved-and-copied = נשמר והועתק
+saved = נשמר
+only-copied = הועתק, אבל לא נשמר
+lost = לא נשמר
+picture-copied = התמונה הועתקה
+link-copied = הקישור הועתק
+copy-picture = תמונה
+copy-link = קישור
+edit = עריכה
+done = סיום

@@ -1,0 +1,14 @@
+click-a-window = Щёлкните по окну или нажмите Enter
+drag-a-region = Обведите область
+take-the-monitor = M — весь монитор
+esc = Esc — отмена
+saved-and-copied = Сохранено и скопировано
+saved = Сохранено
+only-copied = Скопировано, но не сохранено
+lost = Не сохранено
+picture-copied = Снимок скопирован
+link-copied = Ссылка скопирована
+copy-picture = Снимок
+copy-link = Ссылка
+edit = Изменить
+done = Готово
