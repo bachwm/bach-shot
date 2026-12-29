@@ -1,14 +1,25 @@
-# bach-shot
+<div align="center">
 
-Screenshots for Wayland in one small program. Press a key, click a window or drag a region, draw on it, paste it.
+<a href="https://bachwm.org">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" width="240" alt="Bach">
+  </picture>
+</a>
 
-![A window is picked while the rest of the screen is dark](docs/picking.png)
+<h1>bach-shot</h1>
+
+Screenshots for Wayland in one small program.<br>Press a key, click a window or drag a region, draw on it, paste it.
+
+</div>
+
+![Drawing on a picture of the desktop: an ellipse, an arrow, a box, two labels, and the mist over a token](docs/drawing.png)
 
 - **Pick.** The screens freeze. Click a window, drag a region, or press M for the whole monitor. Enter takes the active window and Esc cancels.
 - **Paste.** The picture is already copied, and saved in `Pictures/Screenshots`. A small card shows it, with buttons to copy the picture again, copy its path, or edit it.
 - **Draw.** Arrows, lines, boxes, ellipses, a pen, text, and a mist that hides what others should not see, right on the screen. What you drew can still be moved and resized.
 
-![Arrows, a box, text and the mist drawn on a window](docs/drawing.png)
+![A window is picked while the rest of the screen is dark](docs/picking.png)
 
 ![The card with the copied picture](docs/card.png)
 
