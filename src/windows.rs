@@ -106,7 +106,13 @@ fn in_hyprland(monitors: &Value, clients: &Value) -> Option<Vec<Window>> {
         let ((x, y), (width, height)) = (pair("at")?, pair("size")?);
         let used = window.get("focusHistoryID")?.as_i64()?;
         let full = window.get("fullscreen").and_then(Value::as_i64) > Some(0);
-        let order = (!is_above, !is(window, "floating"), !full, used);
+        let order = (
+            !is(window, "pinned"),
+            !is_above,
+            !is(window, "floating"),
+            !full,
+            used,
+        );
         let area = Area {
             x,
             y,

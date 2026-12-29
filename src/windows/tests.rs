@@ -79,6 +79,7 @@ fn hyprland_tells_the_windows_of_the_workspaces_in_sight_with_the_upper_ones_fir
         client(6, "mail", 5, json!({"mapped": false})),
         client(7, "special:notes", 6, json!({})),
         client(8, "special:music", 7, json!({})),
+        client(0, "mail", 9, json!({"pinned": true, "floating": true})),
         client(9, "mail", 8, json!({"visible": false, "floating": true})),
     ]);
     let monitors = json!([
@@ -97,9 +98,15 @@ fn hyprland_tells_the_windows_of_the_workspaces_in_sight_with_the_upper_ones_fir
     let there = told.iter().map(|window| (window.area.x, window.active));
     assert_eq!(
         there.collect::<Vec<_>>(),
-        [(7.0, false), (3.0, false), (4.0, false), (1.0, true)]
+        [
+            (0.0, false),
+            (7.0, false),
+            (3.0, false),
+            (4.0, false),
+            (1.0, true)
+        ]
     );
-    assert_eq!(told[0], window([7.0, 10.0, 300.0, 200.0], false));
+    assert_eq!(told[1], window([7.0, 10.0, 300.0, 200.0], false));
 }
 
 #[test]

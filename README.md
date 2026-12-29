@@ -18,7 +18,7 @@ There is nothing to set up and nothing that runs in the background: it ends when
 
 | Desktop | Region, monitor, drawing | Click a window |
 |---|---|---|
-| Hyprland | yes | yes |
+| Hyprland 0.55 or newer | yes | yes |
 | sway | yes | yes |
 | [Bach](https://github.com/bachwm/bach) | yes | yes |
 | niri | yes | no, niri does not tell where its windows are |
