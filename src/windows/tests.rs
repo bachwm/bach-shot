@@ -59,9 +59,9 @@ fn bach_tells_what_is_seen_of_each_window() {
 
 #[test]
 fn hyprland_tells_the_windows_of_the_workspaces_in_sight_with_the_upper_ones_first() {
-    let client = |x: i32, workspace: i64, used: i64, more: Value| {
+    let client = |x: i32, workspace: &str, used: i64, more: Value| {
         let mut client = json!({
-            "at": [x, 10], "size": [300, 200], "workspace": {"id": workspace},
+            "at": [x, 10], "size": [300, 200], "workspace": {"name": workspace},
             "mapped": true, "hidden": false, "floating": false,
             "fullscreen": 0, "focusHistoryID": used,
         });
@@ -71,18 +71,19 @@ fn hyprland_tells_the_windows_of_the_workspaces_in_sight_with_the_upper_ones_fir
     };
     let floats = json!({"floating": true});
     let clients = json!([
-        client(1, 1, 0, json!({})),
-        client(2, 2, 3, floats.clone()),
-        client(3, 1, 2, floats),
-        client(4, 1, 1, json!({"fullscreen": 2})),
-        client(5, 1, 4, json!({"hidden": true})),
-        client(6, 1, 5, json!({"mapped": false})),
-        client(7, -98, 6, json!({})),
-        client(8, -99, 7, json!({})),
+        client(1, "mail", 0, json!({})),
+        client(2, "2", 3, floats.clone()),
+        client(3, "mail", 2, floats),
+        client(4, "mail", 1, json!({"fullscreen": 2})),
+        client(5, "mail", 4, json!({"hidden": true})),
+        client(6, "mail", 5, json!({"mapped": false})),
+        client(7, "special:notes", 6, json!({})),
+        client(8, "special:music", 7, json!({})),
+        client(9, "mail", 8, json!({"visible": false, "floating": true})),
     ]);
     let monitors = json!([
-        {"activeWorkspace": {"id": 1}, "specialWorkspace": {"id": -98}},
-        {"activeWorkspace": {"id": 4}, "specialWorkspace": {"id": 0}},
+        {"activeWorkspace": {"name": "mail"}, "specialWorkspace": {"name": "special:notes"}},
+        {"activeWorkspace": {"name": "4"}, "specialWorkspace": {"name": ""}},
     ]);
     let serves = move |line: &mut UnixStream| {
         hears(line, b"j/");
@@ -112,7 +113,8 @@ fn sway_tells_the_windows_that_can_be_seen_with_the_upper_ones_first() {
         "nodes": [view(5, true, false), tabs],
         "floating_nodes": [view(1, true, false), view(2, true, false)],
     });
-    let tree = json!({"nodes": [{"nodes": [workspace]}]}).to_string();
+    let beside = json!({"nodes": [], "floating_nodes": [view(6, true, false)]});
+    let tree = json!({"nodes": [{"nodes": [workspace]}, {"nodes": [beside]}]}).to_string();
     let serves = move |line: &mut UnixStream| {
         hears(line, b"i3-ipc\0\0\0\0");
         hears(line, &TREE.to_ne_bytes());
@@ -126,7 +128,13 @@ fn sway_tells_the_windows_that_can_be_seen_with_the_upper_ones_first() {
     let there = told.iter().map(|window| (window.area.x, window.active));
     assert_eq!(
         there.collect::<Vec<_>>(),
-        [(2.0, false), (1.0, false), (5.0, false), (4.0, true)]
+        [
+            (2.0, false),
+            (1.0, false),
+            (6.0, false),
+            (5.0, false),
+            (4.0, true)
+        ]
     );
 }
 

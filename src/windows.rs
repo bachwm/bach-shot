@@ -84,19 +84,18 @@ fn of_hyprland(socket: &Path) -> Option<Vec<Window>> {
 }
 
 fn in_hyprland(monitors: &Value, clients: &Value) -> Option<Vec<Window>> {
-    let shown = |name: &str| -> Vec<i64> {
+    let shown = |kind: &str| -> Vec<&str> {
         let monitors = monitors.as_array().into_iter().flatten();
-        let shown = monitors.filter_map(|monitor| monitor.get(name)?.get("id")?.as_i64());
-        shown.collect()
+        let names = monitors.filter_map(|monitor| monitor.get(kind)?.get("name")?.as_str());
+        names.filter(|name| !name.is_empty()).collect()
     };
     let (usual, special) = (shown("activeWorkspace"), shown("specialWorkspace"));
     let windows = clients.as_array()?.iter().filter_map(|window| {
-        let workspace = window.get("workspace")?.get("id")?.as_i64()?;
+        let workspace = window.get("workspace")?.get("name")?.as_str()?;
         let is_above = special.contains(&workspace);
-        if !(is_above || usual.contains(&workspace))
-            || !is(window, "mapped")
-            || is(window, "hidden")
-        {
+        let is_shown = is_above || usual.contains(&workspace);
+        let is_covered = window.get("visible").and_then(Value::as_bool) == Some(false);
+        if !is_shown || is_covered || !is(window, "mapped") || is(window, "hidden") {
             return None;
         }
         let pair = |name: &str| {
@@ -132,20 +131,30 @@ fn of_sway(socket: &Path) -> Option<Vec<Window>> {
     let mut answer = Vec::new();
     let mut rest = line.take(LONGEST.min(long.into()));
     rest.read_to_end(&mut answer).ok()?;
-    let mut windows = Vec::new();
-    in_sway(&serde_json::from_slice(&answer).ok()?, &mut windows);
-    Some(windows)
+    let (mut floating, mut tiled) = (Vec::new(), Vec::new());
+    in_sway(
+        &serde_json::from_slice(&answer).ok()?,
+        &mut tiled,
+        &mut floating,
+    );
+    floating.append(&mut tiled);
+    Some(floating)
 }
 
-fn in_sway(node: &Value, windows: &mut Vec<Window>) {
+fn in_sway(node: &Value, own: &mut Vec<Window>, floating: &mut Vec<Window>) {
     if is(node, "visible")
         && let Some(area) = node.get("rect").and_then(area)
     {
         let active = is(node, "focused");
-        windows.push(Window { area, active });
+        own.push(Window { area, active });
     }
-    for inner in all(node, "floating_nodes").rev().chain(all(node, "nodes")) {
-        in_sway(inner, windows);
+    for inner in all(node, "floating_nodes").rev() {
+        let mut above = Vec::new();
+        in_sway(inner, &mut above, floating);
+        floating.append(&mut above);
+    }
+    for inner in all(node, "nodes") {
+        in_sway(inner, own, floating);
     }
 }
 
