@@ -263,7 +263,7 @@ impl Bar {
         } else if lit && is_of_use {
             canvas.boxed(place, BUTTON_ROUND, LIT);
         }
-        let faint = colours.faint_text;
+        let faint = colours.faint_text();
         let quiet = match (is_of_use, picked) {
             (false, _) => faint,
             (true, true) => colours.accent_text,

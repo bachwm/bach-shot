@@ -23,7 +23,7 @@ Screenshots for Wayland in one small program.<br>Press a key, click a window or 
 
 ![The card with the copied picture](docs/card.png)
 
-There is nothing to set up and nothing that runs in the background: it ends when something else is copied. It speaks English, Russian and Hebrew.
+There is nothing to set up and nothing that runs in the background: it ends when something else is copied. It speaks English, Russian and Hebrew. In a Bach newer than 0.3.0 it has the colours of your theme, elsewhere its own.
 
 ## Where it works
 

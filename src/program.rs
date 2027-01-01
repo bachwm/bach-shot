@@ -38,7 +38,7 @@ use crate::bar::Bar;
 use crate::board::{Board, Past};
 use crate::card::{Card, Does, Stay, Title, in_two_lines};
 use crate::clip::Clip;
-use crate::colours::AURORA;
+use crate::colours::Colours;
 use crate::draw::{AROUND, Icon, Look, Stamp, label, pill};
 use crate::edit::{Drawing, Ends};
 use crate::pane::{Answer, Answered, Curtain, Pane, Place, Shown};
@@ -233,7 +233,7 @@ fn begins(wayland: &Connection, named: Named) -> Result<(EventQueue<Program>, Pr
             shm: globals.bind(&handle, 1..=1, ()).map_err(missing)?,
         },
         texts: Texts::named(&*named),
-        look: Look::new(AURORA).ok_or("the built-in font cannot be read")?,
+        look: Look::new(Colours::named(&*named)).ok_or("the built-in font cannot be read")?,
         shapes: globals.bind(&handle, 1..=1, ()).ok(),
         screens: outputs(&globals, &handle),
         curtains: Vec::new(),
