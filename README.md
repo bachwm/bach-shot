@@ -95,6 +95,6 @@ bind "Print" run "bach-shot"
 
 ## Where it comes from
 
-bach-shot is the screenshot tool of [Bach](https://github.com/bachwm/bach), a Wayland compositor, made to work without it.
+bach-shot is the screenshot tool of [Bach](https://github.com/bachwm/bach), a Wayland compositor, made to work without it. What its windows are made of, such as the text, the shapes, the keyboard and the mouse, comes from Bach's library [`bach-kit`](https://github.com/bachwm/bach/tree/main/crates/bach-kit), which cargo fetches by itself.
 
 It is under the GPL, version 3 or later. The fonts in it, Manrope and Heebo, are under the SIL Open Font License. Reports and changes are welcome: `cargo fmt`, `cargo clippy --all-targets` and `cargo test` are the checks.

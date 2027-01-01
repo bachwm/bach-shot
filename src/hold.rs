@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::look::{DARK, WHITE, flat, rounded};
+use bach_kit::look::{DARK, WHITE, flat, rounded};
 use tiny_skia::{FillRule, Pixmap, Rect, Transform};
 
 use crate::draw::Stamp;

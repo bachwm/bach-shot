@@ -1,11 +1,11 @@
 use std::collections::VecDeque;
 use std::ops::Range;
 
-use crate::colours::Colours;
-use crate::wire::Dots;
+use bach_kit::window::Dots;
+use bach_kit::window::picture::{DOT, Picture};
 
+use crate::colours::Colours;
 use crate::draw::Stamp;
-use crate::wire::picture::{DOT, Picture};
 
 const DARKER: u8 = 140;
 const EDGE: f32 = 2.0;

@@ -1,21 +1,20 @@
-use std::env;
-
-use crate::keys::Keys;
+use bach_kit::hands::{LEFT_BUTTON, Mouse, RIGHT_BUTTON};
+use bach_kit::hears;
 use wayland_client::globals::GlobalListContents;
-use wayland_client::protocol::wl_buffer::{self, WlBuffer};
-use wayland_client::protocol::wl_callback::{self, WlCallback};
+use wayland_client::protocol::wl_buffer::WlBuffer;
+use wayland_client::protocol::wl_callback::WlCallback;
 use wayland_client::protocol::wl_compositor::WlCompositor;
-use wayland_client::protocol::wl_keyboard::{self, WlKeyboard};
+use wayland_client::protocol::wl_keyboard::WlKeyboard;
 use wayland_client::protocol::wl_output::{self, WlOutput};
-use wayland_client::protocol::wl_pointer::{self, WlPointer};
+use wayland_client::protocol::wl_pointer::WlPointer;
 use wayland_client::protocol::wl_region::WlRegion;
-use wayland_client::protocol::wl_registry::{self, WlRegistry};
-use wayland_client::protocol::wl_seat::{self, WlSeat};
+use wayland_client::protocol::wl_registry::WlRegistry;
+use wayland_client::protocol::wl_seat::WlSeat;
 use wayland_client::protocol::wl_shm::WlShm;
 use wayland_client::protocol::wl_shm_pool::WlShmPool;
 use wayland_client::protocol::wl_surface::WlSurface;
 use wayland_client::{
-    Connection, Dispatch, Proxy, QueueHandle, WEnum, delegate_noop, event_created_child,
+    Connection, Dispatch, QueueHandle, delegate_noop, event_created_child,
 };
 use wayland_protocols::ext::data_control::v1::client::ext_data_control_device_v1::{
     self, ExtDataControlDeviceV1,
@@ -27,13 +26,9 @@ use wayland_protocols::ext::data_control::v1::client::ext_data_control_source_v1
 };
 use wayland_protocols::ext::image_capture_source::v1::client::ext_image_capture_source_v1::ExtImageCaptureSourceV1;
 use wayland_protocols::ext::image_capture_source::v1::client::ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1;
-use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_capture_frame_v1::{
-    self, ExtImageCopyCaptureFrameV1,
-};
+use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_capture_frame_v1::ExtImageCopyCaptureFrameV1;
 use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1;
-use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_capture_session_v1::{
-    self, ExtImageCopyCaptureSessionV1,
-};
+use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1;
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::WpCursorShapeDeviceV1;
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_manager_v1::WpCursorShapeManagerV1;
 use wayland_protocols::wp::viewporter::client::wp_viewport::WpViewport;
@@ -41,7 +36,7 @@ use wayland_protocols::wp::viewporter::client::wp_viewporter::WpViewporter;
 use wayland_protocols::xdg::xdg_output::zv1::client::zxdg_output_manager_v1::ZxdgOutputManagerV1;
 use wayland_protocols::xdg::xdg_output::zv1::client::zxdg_output_v1::{self, ZxdgOutputV1};
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1::ZwlrLayerShellV1;
-use wayland_protocols_wlr::screencopy::v1::client::zwlr_screencopy_frame_v1::{self, ZwlrScreencopyFrameV1};
+use wayland_protocols_wlr::screencopy::v1::client::zwlr_screencopy_frame_v1::ZwlrScreencopyFrameV1;
 use wayland_protocols_wlr::screencopy::v1::client::zwlr_screencopy_manager_v1::ZwlrScreencopyManagerV1;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::{
     self, ZwlrLayerSurfaceV1,
@@ -49,9 +44,6 @@ use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::{
 
 use crate::pane::{Answer, Place};
 use crate::program::Program;
-
-const LEFT_BUTTON: u32 = 0x110;
-const RIGHT_BUTTON: u32 = 0x111;
 
 delegate_noop!(Program: WlCompositor);
 delegate_noop!(Program: WlRegion);
@@ -70,52 +62,17 @@ delegate_noop!(Program: ExtDataControlManagerV1);
 delegate_noop!(Program: ignore WlShm);
 delegate_noop!(Program: ignore ExtDataControlOfferV1);
 
-macro_rules! hears {
-    ($object:ty, $data:ty, $event:ty, $heard:expr) => {
-        impl Dispatch<$object, $data> for Program {
-            fn event(
-                program: &mut Self,
-                object: &$object,
-                event: $event,
-                data: &$data,
-                _: &Connection,
-                handle: &QueueHandle<Self>,
-            ) {
-                let heard: fn(&mut Self, &$object, $event, &$data, &QueueHandle<Self>) = $heard;
-                heard(program, object, event, data, handle);
-            }
-        }
-    };
-}
-
+hears!(Program, WlRegistry, GlobalListContents, |_, _, _, _, _| {});
+hears!(Program, WlSurface, Place, |_, _, _, _, _| {});
+hears!(Program, WlCallback, Place, |program, _, _, place, _| {
+    program.is_answered(*place, Answer::Frame)
+});
+hears!(Program, WlBuffer, (), |program, buffer, _, (), _| program
+    .is_free_again(buffer));
 hears!(
-    WlRegistry,
-    GlobalListContents,
-    wl_registry::Event,
-    |_, _, _, _, _| {}
-);
-hears!(
-    WlSurface,
-    Place,
-    wayland_client::protocol::wl_surface::Event,
-    |_, _, _, _, _| {}
-);
-hears!(
-    WlCallback,
-    Place,
-    wl_callback::Event,
-    |program, _, _, place, _| program.is_answered(*place, Answer::Frame)
-);
-hears!(
-    WlBuffer,
-    (),
-    wl_buffer::Event,
-    |program, buffer, _, (), _| program.is_free_again(buffer)
-);
-hears!(
+    Program,
     ZwlrLayerSurfaceV1,
     Place,
-    zwlr_layer_surface_v1::Event,
     |program, _, event, place, _| match event {
         zwlr_layer_surface_v1::Event::Configure {
             serial,
@@ -127,9 +84,9 @@ hears!(
     }
 );
 hears!(
+    Program,
     ZxdgOutputV1,
     usize,
-    zxdg_output_v1::Event,
     |program, _, event, screen, _| {
         let Some(screen) = program.screens.get_mut(*screen) else {
             return;
@@ -145,21 +102,16 @@ hears!(
         }
     }
 );
-hears!(
-    WlOutput,
-    usize,
-    wl_output::Event,
-    |program, _, event, screen, _| {
-        let screen = program.screens.get_mut(*screen);
-        if let (Some(screen), wl_output::Event::Geometry { transform, .. }) = (screen, event) {
-            screen.transform = transform.into_result().ok();
-        }
+hears!(Program, WlOutput, usize, |program, _, event, screen, _| {
+    let screen = program.screens.get_mut(*screen);
+    if let (Some(screen), wl_output::Event::Geometry { transform, .. }) = (screen, event) {
+        screen.transform = transform.into_result().ok();
     }
-);
+});
 hears!(
+    Program,
     ZwlrScreencopyFrameV1,
     usize,
-    zwlr_screencopy_frame_v1::Event,
     |program, _, event, screen, handle| {
         let shm = program.shm();
         let there = program.screens.get_mut(*screen);
@@ -169,9 +121,9 @@ hears!(
     }
 );
 hears!(
+    Program,
     ExtImageCopyCaptureSessionV1,
     usize,
-    ext_image_copy_capture_session_v1::Event,
     |program, _, event, screen, handle| {
         let shm = program.shm();
         let there = program.screens.get_mut(*screen);
@@ -181,9 +133,9 @@ hears!(
     }
 );
 hears!(
+    Program,
     ExtImageCopyCaptureFrameV1,
     usize,
-    ext_image_copy_capture_frame_v1::Event,
     |program, _, event, screen, _| {
         let there = program.screens.get_mut(*screen);
         if let Some(shot) = there.and_then(|there| there.shot.as_mut()) {
@@ -192,9 +144,9 @@ hears!(
     }
 );
 hears!(
+    Program,
     ExtDataControlSourceV1,
     (),
-    ext_data_control_source_v1::Event,
     |program, source, event, (), _| {
         let Some(clip) = &mut program.clip else {
             return;
@@ -228,97 +180,26 @@ impl Dispatch<ExtDataControlDeviceV1, ()> for Program {
     ]);
 }
 
-hears!(
-    WlSeat,
-    (),
-    wl_seat::Event,
-    |program, seat, event, (), handle| {
-        if let wl_seat::Event::Capabilities {
-            capabilities: WEnum::Value(has),
-        } = event
-        {
-            let types = has.contains(wl_seat::Capability::Keyboard);
-            let points = has.contains(wl_seat::Capability::Pointer);
-            let shapes = program.shapes.as_ref();
-            program.hands.have(seat, (types, points), shapes, handle);
-            if !points {
-                program.loses_the_pointer();
-            }
-        }
+hears!(Program, WlSeat, (), |program, seat, event, (), handle| {
+    let shapes = program.shapes.as_ref();
+    program.hands.hears_the_seat(seat, event, shapes, handle);
+    if !program.hands.have_a_mouse() {
+        program.loses_the_pointer();
     }
-);
-hears!(
-    WlKeyboard,
-    (),
-    wl_keyboard::Event,
-    |program, _, event, (), _| match event {
-        wl_keyboard::Event::Keymap {
-            format: WEnum::Value(wl_keyboard::KeymapFormat::XkbV1),
-            fd,
-            size,
-        } => {
-            let locale = crate::texts::locale("LC_CTYPE", |name| env::var_os(name));
-            let keymap = crate::keys::handed(&fd, size);
-            program.hands.keys = keymap.and_then(|keymap| Keys::read(keymap, &locale));
-        }
-        wl_keyboard::Event::Key {
-            key,
-            state: WEnum::Value(wl_keyboard::KeyState::Pressed),
-            ..
-        } => program.is_hit(key),
-        wl_keyboard::Event::Modifiers {
-            mods_depressed,
-            mods_latched,
-            mods_locked,
-            group,
-            ..
-        } => {
-            if let Some(keys) = &mut program.hands.keys {
-                keys.stand([mods_depressed, mods_latched, mods_locked, group]);
-            }
-        }
+});
+hears!(Program, WlKeyboard, (), |program, _, event, (), _| {
+    if let Some(key) = program.keyboard.hears(event) {
+        program.is_hit(key);
+    }
+});
+hears!(Program, WlPointer, (), |program, _, event, (), handle| {
+    match program.hands.hears_the_pointer(event) {
+        Some(Mouse::Comes) => program.has_the_pointer(false),
+        Some(Mouse::Moves) => program.has_the_pointer(true),
+        Some(Mouse::Leaves) => program.loses_the_pointer(),
+        Some(Mouse::Presses(LEFT_BUTTON, time)) => program.presses(time),
+        Some(Mouse::Presses(RIGHT_BUTTON, _)) => program.gives_up(),
+        Some(Mouse::LetsGo(LEFT_BUTTON)) => program.lets_go(handle),
         _ => {}
     }
-);
-hears!(
-    WlPointer,
-    (),
-    wl_pointer::Event,
-    |program, _, event, (), handle| match event {
-        wl_pointer::Event::Enter {
-            serial,
-            surface,
-            surface_x,
-            surface_y,
-        } => {
-            let place = surface.data::<Place>().copied();
-            let at = (surface_x, surface_y);
-            program.hands.come_over(place, serial, at);
-            program.has_the_pointer(false);
-        }
-        wl_pointer::Event::Leave { .. } => {
-            program.hands.lets_all_go();
-            program.loses_the_pointer();
-        }
-        wl_pointer::Event::Motion {
-            surface_x,
-            surface_y,
-            ..
-        } => {
-            program.hands.at = (surface_x, surface_y);
-            program.has_the_pointer(true);
-        }
-        wl_pointer::Event::Button {
-            time,
-            button,
-            state: WEnum::Value(state),
-            ..
-        } => match (button, state) {
-            (LEFT_BUTTON, wl_pointer::ButtonState::Pressed) => program.presses(time),
-            (LEFT_BUTTON, _) => program.lets_go(handle),
-            (RIGHT_BUTTON, wl_pointer::ButtonState::Pressed) => program.gives_up(),
-            _ => {}
-        },
-        _ => {}
-    }
-);
+});

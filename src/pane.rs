@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
-use crate::texts::Texts;
-use crate::wire::{DOT, Dots, Sheets};
+use bach_kit::window::{DOT, Dots, Sheets};
 use tiny_skia::Pixmap;
 use wayland_client::protocol::wl_buffer::WlBuffer;
 use wayland_client::protocol::wl_shm::{Format, WlShm};
@@ -13,6 +12,7 @@ use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::ZwlrL
 use crate::card::{Card, Does, Stay};
 use crate::draw::Look;
 use crate::program::Program;
+use crate::texts::Texts;
 use crate::veil::{Shows, Veil};
 
 const ROWS_AT_ONCE: usize = 64;

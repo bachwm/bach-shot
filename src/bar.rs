@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::look::Faces;
+use bach_kit::look::Faces;
 use tiny_skia::Pixmap;
 
 use crate::draw::{AROUND, Canvas, Icon, Look};

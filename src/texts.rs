@@ -28,15 +28,17 @@ struct Language {
 
 pub struct Texts(&'static Language);
 
-pub fn locale(kind: &str, named: impl Fn(&str) -> Option<OsString>) -> OsString {
-    let mut set = ["LC_ALL", kind, "LANG"].into_iter().filter_map(named);
+fn locale(named: impl Fn(&str) -> Option<OsString>) -> OsString {
+    let mut set = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .into_iter()
+        .filter_map(named);
     let first = set.find(|value| !value.is_empty());
     first.unwrap_or_else(|| OsString::from("C"))
 }
 
 impl Texts {
     pub fn named(named: impl Fn(&str) -> Option<OsString>) -> Self {
-        let locale = locale("LC_MESSAGES", named);
+        let locale = locale(named);
         let locale = locale.to_str().unwrap_or_default();
         let language = locale.split(['_', '.', '@']).next();
         let mut known = LANGUAGES.iter();
@@ -85,7 +87,7 @@ mod tests {
             _ => Some("he".into()),
         };
         assert_eq!(Texts::named(both).text("done"), "Готово");
-        assert_eq!(locale("LC_CTYPE", |_| None), "C");
+        assert_eq!(locale(|_| None), "C");
     }
 
     #[test]

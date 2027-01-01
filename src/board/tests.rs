@@ -1,5 +1,5 @@
 use super::*;
-use crate::wire::picture::DOT;
+use bach_kit::window::picture::DOT;
 
 const SIZE: (u32, u32) = (200, 120);
 const ROUNDING: u8 = 48;

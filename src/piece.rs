@@ -1,13 +1,12 @@
 use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
 
-use crate::look::{DARK, Faces, WHITE, flat, rounded};
-use crate::wire::Dots;
+use bach_kit::look::{DARK, Faces, WHITE, flat, rounded};
+use bach_kit::window::Dots;
+use bach_kit::window::picture::DOT;
 use tiny_skia::{
     FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, Pixmap, Rect, Stroke, StrokeDash,
     Transform,
 };
-
-use crate::wire::picture::DOT;
 
 const ROUND: f32 = 6.0;
 const HEAD: f32 = 12.0;
