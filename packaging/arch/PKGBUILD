@@ -6,22 +6,30 @@ arch=(x86_64 aarch64)
 url='https://github.com/bachwm/bach-shot'
 license=(GPL-3.0-or-later OFL-1.1)
 depends=(glibc libgcc libxkbcommon)
-makedepends=(cargo git)
+makedepends=(cargo cargo-about git)
+options=(!debug)
 source=("git+$url.git#tag=v$pkgver")
 sha256sums=(SKIP)
 
+_settings() {
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+}
+
 prepare() {
   cd "$pkgname"
-  rm -f rust-toolchain.toml
   cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+  cargo about generate --locked --fail --target "$CARCH-unknown-linux-gnu" --output-file BUILT-IN.txt about.hbs
+  cp "$(find "$(rustc --print sysroot)/share" -name 'COPYRIGHT-library.html*' -print -quit)" RUST.html
 }
 
 build() {
+  _settings
   cd "$pkgname"
   cargo build --release --frozen
 }
 
 check() {
+  _settings
   cd "$pkgname"
   cargo test --release --frozen
 }
@@ -29,5 +37,5 @@ check() {
 package() {
   cd "$pkgname"
   install -Dm755 target/release/bach-shot -t "$pkgdir/usr/bin"
-  install -Dm644 fonts/OFL*.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 BUILT-IN.txt RUST.html fonts/OFL*.txt -t "$pkgdir/usr/share/licenses/$pkgname"
 }
