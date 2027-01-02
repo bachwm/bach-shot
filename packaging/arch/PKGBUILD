@@ -12,13 +12,13 @@ source=("git+$url.git#tag=v$pkgver")
 sha256sums=(SKIP)
 
 _settings() {
-  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$srcdir=/src"
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
 }
 
 prepare() {
   cd "$pkgname"
   cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
-  cargo about generate --locked --target "$CARCH-unknown-linux-gnu" --output-file BUILT-IN.txt about.hbs
+  cargo about generate --locked --fail --target "$CARCH-unknown-linux-gnu" --output-file BUILT-IN.txt about.hbs
   cp "$(find "$(rustc --print sysroot)/share" -name 'COPYRIGHT-library.html*' -print -quit)" RUST.html
 }
 

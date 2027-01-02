@@ -35,4 +35,7 @@ jobs:
         with:
           tool: cargo-deny@0.22.3,cargo-about@0.8.4
       - run: cargo deny check
-      - run: cargo about generate --locked --output-file /dev/null about.hbs
+      - name: Each library brings its own licence text
+        run: |
+          cargo about generate --locked --fail --format json |
+            jq --exit-status 'all(.licenses[]; .source_path != null or .id == "GPL-3.0-or-later")'
