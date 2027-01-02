@@ -1,12 +1,12 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use crate::look::Face;
-use crate::texts::Texts;
+use bach_kit::look::Face;
+use bach_kit::window::picture::Picture;
 use tiny_skia::Pixmap;
 
 use crate::draw::{AROUND, Canvas, ICON_SIDE, Icon, Look};
-use crate::wire::picture::Picture;
+use crate::texts::Texts;
 
 const WIDE: f32 = 420.0;
 const ROUND: f32 = 20.0;
@@ -118,7 +118,7 @@ pub fn shortened(face: &Face, text: &str, size: f32, width: f32) -> String {
         return text.to_owned();
     }
     let letters: Vec<char> = text.chars().collect();
-    let most = letters.len().min(crate::look::LONGEST);
+    let most = letters.len().min(bach_kit::look::LONGEST);
     let ending = |count: usize| -> String {
         let end = letters.iter().skip(letters.len() - count);
         CUT.chars().chain(end.copied()).collect()

@@ -27,21 +27,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
-name = "bach-shot"
-version = "0.1.0"
+name = "bach-kit"
+version = "0.3.0"
+source = "git+https://github.com/bachwm/bach?rev=6a21f3d568679bd64c230018eead73ec1d46a945#6a21f3d568679bd64c230018eead73ec1d46a945"
 dependencies = [
  "harfrust",
  "png",
  "rustix",
- "serde_json",
  "skrifa",
  "tiny-skia",
- "tz-rs",
  "unicode-bidi",
  "wayland-client",
  "wayland-protocols",
- "wayland-protocols-wlr",
  "xkbcommon",
+ "zeroize",
+]
+
+[[package]]
+name = "bach-shot"
+version = "0.1.0"
+dependencies = [
+ "bach-kit",
+ "rustix",
+ "serde_json",
+ "tiny-skia",
+ "tz-rs",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-wlr",
 ]
 
 [[package]]
@@ -614,6 +627,12 @@ dependencies = [
  "syn",
  "synstructure",
 ]
+
+[[package]]
+name = "zeroize"
+version = "1.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
 
 [[package]]
 name = "zlib-rs"

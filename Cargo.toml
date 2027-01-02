@@ -11,18 +11,14 @@ categories = ["command-line-utilities", "graphics"]
 publish = false
 
 [dependencies]
-harfrust = "0.16.2"
-png = "0.18.1"
+bach-kit = { version = "0.3.0", git = "https://github.com/bachwm/bach", rev = "6a21f3d568679bd64c230018eead73ec1d46a945" }
 rustix = { version = "1.1.6", features = ["event", "fs"] }
 serde_json = "1.0.157"
-skrifa = { version = "0.50.0", default-features = false, features = ["std"] }
 tiny-skia = { version = "0.12.0", default-features = false, features = ["std"] }
 tz-rs = { version = "0.7.3", default-features = false, features = ["std"] }
-unicode-bidi = "0.3.18"
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
-xkbcommon = { version = "0.9.0", default-features = false }
 
 [lints.rust]
 unsafe_code = "deny"

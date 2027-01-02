@@ -1,14 +1,14 @@
 use std::rc::Rc;
 
-use crate::colours::Colours;
-use crate::look::{Face, Faces, WHITE, fading, fill, flat, glows, rounded, runs_leftwards};
-use crate::wire::Dots;
+use bach_kit::look::{Face, Faces, WHITE, fading, fill, flat, glows, rounded, runs_leftwards};
+use bach_kit::window::Dots;
+use bach_kit::window::picture::DOT;
 use tiny_skia::{
     FillRule, LineCap, LineJoin, Mask, Paint, Path, PathBuilder, Pixmap, PixmapPaint, Rect, Stroke,
     Transform,
 };
 
-use crate::wire::picture::DOT;
+use crate::colours::Colours;
 
 const GLASS: f32 = 0.95;
 const EDGE: f32 = 2.0;

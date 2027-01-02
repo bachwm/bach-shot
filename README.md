@@ -23,7 +23,7 @@ Screenshots for Wayland in one small program.<br>Press a key, click a window or 
 
 ![The card with the copied picture](docs/card.png)
 
-There is nothing to set up and nothing that runs in the background: it ends when something else is copied. It speaks English, Russian and Hebrew.
+There is nothing to set up and nothing that runs in the background: it ends when something else is copied. It speaks English, Russian and Hebrew. Where `bach-theme` of a Bach newer than 0.3.0 runs, it takes the colours of your theme. Elsewhere it has its own.
 
 ## Where it works
 
@@ -95,6 +95,6 @@ bind "Print" run "bach-shot"
 
 ## Where it comes from
 
-bach-shot is the screenshot tool of [Bach](https://github.com/bachwm/bach), a Wayland compositor, made to work without it.
+bach-shot is the screenshot tool of [Bach](https://github.com/bachwm/bach), a Wayland compositor, made to work without it. What its windows are made of, such as the text, the shapes, the keyboard and the mouse, comes from Bach's library [`bach-kit`](https://github.com/bachwm/bach/tree/main/crates/bach-kit), which cargo fetches by itself.
 
 It is under the GPL, version 3 or later. The fonts in it, Manrope and Heebo, are under the SIL Open Font License. Reports and changes are welcome: `cargo fmt`, `cargo clippy --all-targets` and `cargo test` are the checks.

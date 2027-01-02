@@ -1,6 +1,7 @@
-use crate::keys::{Keys, Pressed};
-use crate::look::Faces;
-use crate::wire::Dots;
+use bach_kit::keys::{Keys, Pressed};
+use bach_kit::look::Faces;
+use bach_kit::window::Dots;
+use bach_kit::window::picture::Picture;
 use wayland_client::QueueHandle;
 use wayland_client::protocol::wl_shm::WlShm;
 use wayland_protocols::wp::cursor_shape::v1::client::wp_cursor_shape_device_v1::Shape;
@@ -13,7 +14,6 @@ use crate::pane::Curtain;
 use crate::piece::{Ink, Tool, Wide};
 use crate::program::Program;
 use crate::veil::Shows;
-use crate::wire::picture::Picture;
 
 const UNDO: char = 'z';
 const TWICE_WITHIN_MS: u32 = 400;

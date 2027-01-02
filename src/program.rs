@@ -8,10 +8,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
-use crate::colours::AURORA;
-use crate::keys::{Keys, Pressed};
-use crate::texts::Texts;
-use crate::wire::{Camera, Shot, flushed, listens, lost, signed};
+use bach_kit::hands::Hands;
+use bach_kit::keyboard::Keyboard;
+use bach_kit::keys::{Keys, Pressed};
+use bach_kit::window::picture::Picture;
+use bach_kit::window::{flushed, listens, lost, signed};
 use rustix::event::PollFlags;
 use wayland_client::globals::{BindError, GlobalList, registry_queue_init};
 use wayland_client::protocol::wl_buffer::WlBuffer;
@@ -37,16 +38,17 @@ use crate::bar::Bar;
 use crate::board::{Board, Past};
 use crate::card::{Card, Does, Stay, Title, in_two_lines};
 use crate::clip::Clip;
+use crate::colours::Colours;
 use crate::draw::{AROUND, Icon, Look, Stamp, label, pill};
 use crate::edit::{Drawing, Ends};
-use crate::hands::Hands;
 use crate::pane::{Answer, Answered, Curtain, Pane, Place, Shown};
 use crate::pick::{Area, Mark, Pick};
 use crate::save;
+use crate::shot::{Camera, Shot};
+use crate::texts::Texts;
 use crate::turn::Turn;
 use crate::veil::{Shows, Veil};
 use crate::windows;
-use crate::wire::picture::Picture;
 
 const NAME: &str = "bach-shot";
 const FREEZES_WITHIN: Duration = Duration::from_secs(5);
@@ -96,7 +98,8 @@ pub struct Program {
     pub(crate) screens: Vec<Screen>,
     pub(crate) curtains: Vec<Curtain>,
     pub(crate) shown: Option<Shown>,
-    pub(crate) hands: Hands,
+    pub(crate) keyboard: Keyboard,
+    pub(crate) hands: Hands<Place>,
     pub(crate) clip: Option<Clip>,
     pub(crate) chosen: Option<Option<Mark>>,
     pub(crate) drawing: Option<Drawing>,
@@ -230,11 +233,12 @@ fn begins(wayland: &Connection, named: Named) -> Result<(EventQueue<Program>, Pr
             shm: globals.bind(&handle, 1..=1, ()).map_err(missing)?,
         },
         texts: Texts::named(&*named),
-        look: Look::new(AURORA).ok_or("the built-in font cannot be read")?,
+        look: Look::new(Colours::named(&*named)).ok_or("the built-in font cannot be read")?,
         shapes: globals.bind(&handle, 1..=1, ()).ok(),
         screens: outputs(&globals, &handle),
         curtains: Vec::new(),
         shown: None,
+        keyboard: Keyboard::default(),
         hands: Hands::default(),
         clip: clip.ok().map(|manager| {
             let device = manager.get_data_device(&seat, &handle, ());
@@ -675,14 +679,14 @@ impl Program {
     }
 
     pub(crate) fn is_hit(&mut self, code: u32) {
-        if let (Some(drawing), Some(keys)) = (&mut self.drawing, &mut self.hands.keys) {
+        if let (Some(drawing), Some(keys)) = (&mut self.drawing, &mut self.keyboard.keys) {
             drawing.is_hit(keys, code, &self.look.faces);
             return;
         }
         if !self.is_picking() {
             return;
         }
-        let Some(keys) = &mut self.hands.keys else {
+        let Some(keys) = &mut self.keyboard.keys else {
             return;
         };
         let chosen = match keys.pressed(code, |_| {}) {
@@ -703,7 +707,7 @@ impl Program {
         }
         if let Some(drawing) = &mut self.drawing {
             if self.hands.over == Some(Place::Board) {
-                let keys = self.hands.keys.as_ref();
+                let keys = self.keyboard.keys.as_ref();
                 let even = keys.is_some_and(Keys::is_with_shift);
                 let shape = drawing.moves(at, even, &self.look.faces);
                 self.hands.points(shape);

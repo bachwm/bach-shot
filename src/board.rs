@@ -1,11 +1,11 @@
-use crate::look::Faces;
-use crate::wire::Dots;
+use bach_kit::look::Faces;
+use bach_kit::window::Dots;
+use bach_kit::window::picture::Picture;
 use tiny_skia::{IntSize, Pixmap};
 
 use crate::bar::Stands;
 use crate::hold::{Hold, Pull, evened};
 use crate::piece::{Ink, Look, Piece, Shape, Spot, Tool, Wide};
-use crate::wire::picture::Picture;
 
 const MOST_PIECES: usize = 1000;
 const MOST_POINTS: usize = 20_000;

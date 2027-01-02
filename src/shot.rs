@@ -10,9 +10,9 @@ use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_captu
 use wayland_protocols::ext::image_copy_capture::v1::client::ext_image_copy_capture_session_v1::{self as session, ExtImageCopyCaptureSessionV1};
 use wayland_protocols_wlr::screencopy::v1::client::zwlr_screencopy_frame_v1::{self as older, ZwlrScreencopyFrameV1};
 use wayland_protocols_wlr::screencopy::v1::client::zwlr_screencopy_manager_v1::ZwlrScreencopyManagerV1;
+use bach_kit::window::picture::{Picture, Turned};
+use bach_kit::window::{DOT, Sheet, signed};
 
-use super::picture::{Picture, Turned};
-use super::{DOT, Sheet, signed};
 use crate::program::Program;
 
 type Handle = QueueHandle<Program>;
